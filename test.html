@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مدقق قوة كلمة المرور</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+            padding: 40px;
+            width: 100%;
+            max-width: 500px;
+            text-align: center;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 30px;
+            font-size: 28px;
+        }
+
+        .password-container {
+            position: relative;
+            margin-bottom: 25px;
+        }
+
+        input[type="password"] {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s ease;
+            text-align: right;
+        }
+
+        input[type="password"]:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .toggle-password {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: #666;
+            font-size: 14px;
+        }
+
+        .strength-meter {
+            height: 10px;
+            background: #eee;
+            border-radius: 5px;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+
+        .strength-fill {
+            height: 100%;
+            width: 0%;
+            transition: all 0.3s ease;
+            border-radius: 5px;
+        }
+
+        .feedback {
+            margin: 20px 0;
+            text-align: right;
+        }
+
+        .requirement {
+            display: flex;
+            align-items: center;
+            margin: 10px 0;
+            font-size: 14px;
+            color: #666;
+        }
+
+        .requirement i {
+            margin-left: 10px;
+            font-size: 16px;
+        }
+
+        .valid {
+            color: #28a745;
+        }
+
+        .invalid {
+            color: #dc3545;
+        }
+
+        .strength-text {
+            font-size: 18px;
+            font-weight: bold;
+            margin: 15px 0;
+        }
+
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: transform 0.2s ease;
+            width: 100%;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔒 مدقق قوة كلمة المرور</h1>
+        
+        <div class="password-container">
+            <input type="password" id="passwordInput" placeholder="أدخل كلمة المرور..." 
+                   oninput="checkPasswordStrength()">
+            <button type="button" class="toggle-password" onclick="togglePassword()">
+                👁️
+            </button>
+        </div>
+
+        <div class="strength-meter">
+            <div class="strength-fill" id="strengthFill"></div>
+        </div>
+
+        <div class="strength-text" id="strengthText">أدخل كلمة المرور...</div>
+
+        <div class="feedback" id="feedback">
+            <div class="requirement" id="lengthReq">
+                <i>❌</i>
+                <span>8 أحرف على الأقل</span>
+            </div>
+            <div class="requirement" id="upperReq">
+                <i>❌</i>
+                <span>حرف كبير واحد على الأقل</span>
+            </div>
+            <div class="requirement" id="lowerReq">
+                <i>❌</i>
+                <span>حرف صغير واحد على الأقل</span>
+            </div>
+            <div class="requirement" id="digitReq">
+                <i>❌</i>
+                <span>رقم واحد على الأقل</span>
+            </div>
+            <div class="requirement" id="specialReq">
+                <i>❌</i>
+                <span>رمز خاص واحد على الأقل</span>
+            </div>
+        </div>
+
+        <button type="button" onclick="validatePassword()">تحقق من كلمة المرور</button>
+    </div>
+
+    <script>
+        function checkPasswordStrength() {
+            const password = document.getElementById('passwordInput').value;
+            const strengthFill = document.getElementById('strengthFill');
+            const strengthText = document.getElementById('strengthText');
+            
+            let strength = 0;
+            let feedback = '';
+
+            // التحقق من المتطلبات
+            const hasLength = password.length >= 8;
+            const hasUpper = /[A-Z]/.test(password);
+            const hasLower = /[a-z]/.test(password);
+            const hasDigit = /\d/.test(password);
+            const hasSpecial = /[!@#$%^&*(),.?":{}|<>]/.test(password);
+
+            // تحديث الأيقونات
+            updateRequirement('lengthReq', hasLength);
+            updateRequirement('upperReq', hasUpper);
+            updateRequirement('lowerReq', hasLower);
+            updateRequirement('digitReq', hasDigit);
+            updateRequirement('specialReq', hasSpecial);
+
+            // حساب القوة
+            if (hasLength) strength += 20;
+            if (hasUpper) strength += 20;
+            if (hasLower) strength += 20;
+            if (hasDigit) strength += 20;
+            if (hasSpecial) strength += 20;
+
+            // تحديث شريط القوة
+            strengthFill.style.width = strength + '%';
+
+            // تحديد اللون والنص
+            if (strength === 0) {
+                strengthFill.style.backgroundColor = '#dc3545';
+                strengthText.textContent = 'أدخل كلمة المرور...';
+                strengthText.style.color = '#666';
+            } else if (strength <= 40) {
+                strengthFill.style.backgroundColor = '#dc3545';
+                strengthText.textContent = 'ضعيفة جداً';
+                strengthText.style.color = '#dc3545';
+            } else if (strength <= 60) {
+                strengthFill.style.backgroundColor = '#fd7e14';
+                strengthText.textContent = 'ضعيفة';
+                strengthText.style.color = '#fd7e14';
+            } else if (strength <= 80) {
+                strengthFill.style.backgroundColor = '#ffc107';
+                strengthText.textContent = 'متوسطة';
+                strengthText.style.color = '#ffc107';
+            } else if (strength <= 99) {
+                strengthFill.style.backgroundColor = '#28a745';
+                strengthText.textContent = 'قوية';
+                strengthText.style.color = '#28a745';
+            } else {
+                strengthFill.style.backgroundColor = '#007bff';
+                strengthText.textContent = 'قوية جداً!';
+                strengthText.style.color = '#007bff';
+            }
+        }
+
+        function updateRequirement(elementId, isValid) {
+            const element = document.getElementById(elementId);
+            const icon = element.querySelector('i');
+            const text = element.querySelector('span');
+            
+            if (isValid) {
+                icon.textContent = '✅';
+                icon.className = 'valid';
+                text.style.color = '#28a745';
+            } else {
+                icon.textContent = '❌';
+                icon.className = 'invalid';
+                text.style.color = '#dc3545';
+            }
+        }
+
+        function togglePassword() {
+            const passwordInput = document.getElementById('passwordInput');
+            const toggleButton = document.querySelector('.toggle-password');
+            
+            if (passwordInput.type === 'password') {
+                passwordInput.type = 'text';
+                toggleButton.textContent = '🔒';
+            } else {
+                passwordInput.type = 'password';
+                toggleButton.textContent = '👁️';
+            }
+        }
+
+        function validatePassword() {
+            const password = document.getElementById('passwordInput').value;
+            
+            if (!password) {
+                alert('⚠️ الرجاء إدخال كلمة المرور');
+                return;
+            }
+
+            const requirements = {
+                length: password.length >= 8,
+                upper: /[A-Z]/.test(password),
+                lower: /[a-z]/.test(password),
+                digit: /\d/.test(password),
+                special: /[!@#$%^&*(),.?":{}|<>]/.test(password)
+            };
+
+            const allValid = Object.values(requirements).every(req => req);
+
+            if (allValid) {
+                alert('✅ كلمة المرور قوية ومقبولة!');
+            } else {
+                alert('❌ كلمة المرور لا تلبي جميع المتطلبات');
+            }
+        }
+
+        // إضافة تأثيرات عند التحميل
+        document.addEventListener('DOMContentLoaded', function() {
+            document.getElementById('passwordInput').focus();
+        });
+    </script>
+</body>
+</html>
